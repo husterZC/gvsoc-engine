@@ -291,6 +291,11 @@ std::vector<vp::PowerHook::TemperatureUpdate> vp::PowerHook::read_response(
     {
         this->fail("response phase does not match request phase '" + phase + "'");
     }
+    js::Config *temperature_unit = response->get("temperature_unit");
+    if (temperature_unit == nullptr || temperature_unit->get_str() != "celsius")
+    {
+        this->fail("response temperature_unit must be 'celsius'");
+    }
 
     js::Config *temperatures = response->get("temperatures");
     if (temperatures == nullptr)

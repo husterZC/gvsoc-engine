@@ -57,6 +57,7 @@ paths and their initial temperatures::
   {
     "protocol": {"name": "gvsoc-power-hook", "version": 1},
     "phase": "init",
+    "temperature_unit": "celsius",
     "temperatures": [
       {"path": "/chip/cluster_0/redmule", "temperature_c": 26.85}
     ]
@@ -89,7 +90,8 @@ model during that interval::
     ]
   }
 
-The update response uses the same shape as the init response. It may omit a
+The update response uses the same shape as the init response. Every response
+must explicitly declare ``"temperature_unit": "celsius"``. It may omit a
 declared component to retain that component's previous temperature, but it may
 not introduce an undeclared path. Returned temperatures are applied
 parent-first and recursively; a more-specific child response therefore wins
