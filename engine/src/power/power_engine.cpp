@@ -20,6 +20,7 @@
  */
 
 #include "vp/vp.hpp"
+#include "vp/power/power_hook.hpp"
 #include "vp/trace/trace.hpp"
 
 
@@ -63,6 +64,11 @@ void vp::PowerEngine::stop_capture()
 
 void vp::PowerEngine::close()
 {
+    if (this->hook != NULL)
+    {
+        this->hook->close();
+    }
+
     // Traces account from time 0, so when the application didn't delimit any
     // capture window itself, dumping now produces a report over the whole run.
     // When it did, its windows are kept as the only reports.
@@ -83,6 +89,7 @@ double vp::PowerEngine::get_average_power(double &dynamic_power, double &static_
 
 vp::PowerEngine::PowerEngine(js::Config *config)
 {
+    this->config = config;
     this->enabled = config->get("power")->get_bool();
 
     if (this->enabled)
@@ -99,11 +106,23 @@ vp::PowerEngine::PowerEngine(js::Config *config)
 void vp::PowerEngine::init(vp::Block *top)
 {
     this->top = top;
+    this->hook = new vp::PowerHook(top, this->config, this->enabled);
+}
+
+
+void vp::PowerEngine::start()
+{
+    if (this->hook != NULL)
+    {
+        this->hook->start();
+    }
 }
 
 
 vp::PowerEngine::~PowerEngine()
 {
+    delete this->hook;
+
     if (this->file)
     {
         fclose(this->file);

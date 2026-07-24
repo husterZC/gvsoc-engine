@@ -526,6 +526,29 @@ void gv::GvProxySession::proxy_loop()
                     }
                     lock.unlock();
                 }
+                else if (words[0] == "get_component_temperature")
+                {
+                    std::unique_lock<std::mutex> lock(this->proxy->mutex);
+                    if (words.size() != 2)
+                    {
+                        dprintf(reply_fd, "req=%s;msg=error:expected-path\n", req.c_str());
+                    }
+                    else
+                    {
+                        vp::Block *comp =
+                            this->proxy->top->get_block_from_path(split(words[1], '/'));
+                        if (comp != NULL)
+                        {
+                            dprintf(reply_fd, "req=%s;msg=%.17g\n", req.c_str(),
+                                comp->power.get_temperature());
+                        }
+                        else
+                        {
+                            dprintf(reply_fd, "req=%s;msg=error:not-found\n", req.c_str());
+                        }
+                    }
+                    lock.unlock();
+                }
                 else if (words[0] == "get_clock_domains")
                 {
                     std::string result;
@@ -764,5 +787,4 @@ void gv::GvProxySession::proxy_loop()
         }
     }
 }
-
 

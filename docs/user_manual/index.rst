@@ -18,6 +18,7 @@ For guidance on model development, please refer to the developer documentation.
    customization
    gdb_server
    memcheck
+   power_hook
    profiling
    target_control
    system_traces

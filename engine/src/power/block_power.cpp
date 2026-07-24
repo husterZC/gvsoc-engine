@@ -247,6 +247,8 @@ void vp::BlockPower::temperature_set_all(double temp)
 {
     this->top.get_trace()->msg(vp::TraceLevel::DEBUG, "Setting temperature (temp: %f)\n", temp);
 
+    this->temperature = temp;
+
     for (PowerSource *power_source : this->sources)
     {
         power_source->set_temperature(temp);

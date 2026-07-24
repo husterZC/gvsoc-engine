@@ -266,6 +266,7 @@ void gv::Controller::start(ControllerClient *client)
     this->handler->start();
     this->instance->reset_all(true);
     this->instance->reset_all(false);
+    this->handler->get_power_engine()->start();
 
     // Now that all initialization are done, wait for at least one proxy connection before
     // running. Skipped for an in-process host (proxy_wait false), where the console is an optional
@@ -413,6 +414,7 @@ void gv::Controller::restart(ControllerClient *client)
     this->handler->start();
     this->instance->reset_all(true);
     this->instance->reset_all(false);
+    this->handler->get_power_engine()->start();
 }
 
 int64_t gv::Controller::run_sync()

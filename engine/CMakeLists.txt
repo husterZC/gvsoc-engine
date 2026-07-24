@@ -31,6 +31,7 @@ set(GVSOC_ENGINE_CXX_SRCS
     "src/time/time_event.cpp"
     "src/power/power_table.cpp"
     "src/power/power_engine.cpp"
+    "src/power/power_hook.cpp"
     "src/power/block_power.cpp"
     "src/power/power_trace.cpp"
     "src/power/power_source.cpp"

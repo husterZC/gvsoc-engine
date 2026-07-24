@@ -151,6 +151,18 @@ namespace vp
          */
         void temperature_set_all(double temp);
 
+        /**
+         * @brief Get the component temperature
+         *
+         * This returns the last temperature applied to this component, either
+         * directly or through an ancestor's recursive temperature update.
+         * Components without local power sources retain this state too, which
+         * makes it suitable for external thermal controllers.
+         *
+         * @return Temperature in degrees Celsius.
+         */
+        double get_temperature() const { return this->temperature; }
+
         void set_frequency(int64_t frequency);
 
         double get_average_power(double &dynamic_power, double &static_power);
@@ -229,6 +241,7 @@ namespace vp
         vp::PowerTrace *power_trace = NULL;            // Default power trace of this component
         std::vector<vp::PowerTrace *> traces;  // Vector of power traces of this component
         std::vector<vp::PowerSource *> sources;  // Vector of power sources of this component
+        double temperature = VP_POWER_DEFAULT_TEMP;
         CompPowerReport report;
         PowerEngine *engine = NULL;
     };

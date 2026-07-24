@@ -447,6 +447,25 @@ class Proxy(object):
 
             return result.replace('\n', '')
 
+    def get_component_temperature(self, path):
+        """Read a component's current power-model temperature in Celsius.
+
+        The value is the last temperature applied directly to the component or
+        recursively through one of its ancestors.
+
+        :param path: Exact GVSoC component path.
+        :return: Temperature in degrees Celsius.
+        :raises ValueError: If the path is invalid or cannot be resolved.
+        """
+        result = self._send_cmd('get_component_temperature %s' % path)
+        result = result.replace('\n', '')
+        if result.startswith('error:'):
+            raise ValueError(
+                "Could not read temperature for component '%s': %s" %
+                (path, result[len('error:'):])
+            )
+        return float(result)
+
     def step_cycles(self, clock_index: int, count: int):
         """Step by exactly N cycles of the specified clock domain.
 

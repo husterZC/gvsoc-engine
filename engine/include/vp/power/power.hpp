@@ -62,6 +62,7 @@ namespace vp
 
     class PowerLinearTable;
     class PowerEngine;
+    class PowerHook;
     class PowerSource;
     class PowerTrace;
     class BlockPower;
@@ -505,6 +506,14 @@ namespace vp
         void init(vp::Block *top);
 
         /**
+         * @brief Start the optional periodic power/temperature hook
+         *
+         * This must be called after reset deassertion, once the whole component
+         * hierarchy is ready and time events may be scheduled.
+         */
+        void start();
+
+        /**
          * @brief Start power report generation
          *
          * This will start accounting power consumption for dumping the power report.
@@ -560,9 +569,13 @@ namespace vp
 
         bool enabled; // True if power modeling is enabled
 
+        js::Config *config; // GVSoC configuration used by optional power services.
+
         bool report_dumped = false; // True once a report was dumped through stop_capture.
                                     // Used at end of simulation to dump a whole-run report
                                     // when the application didn't capture any window itself.
+
+        vp::PowerHook *hook = NULL;  // Optional architecture-neutral thermal feedback hook.
     };
 
     vp::PowerEngine *get_power_engine();
