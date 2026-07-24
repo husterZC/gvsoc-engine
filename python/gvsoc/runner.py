@@ -67,7 +67,26 @@ if os.environ.get('USE_GVRUN') is None:
             (args.gui or args.gui2 or args.gui3) and not cosim_mode)
         gvsoc_config.set('wunconnected-padfun', args.w_unconnected_padfun)
         gvsoc_config.set('memcheck', args.memcheck)
-        gvsoc_config.set('power', args.power)
+        power_hook_executable = getattr(args, 'power_hook_executable', None)
+        power_enabled = args.power or bool(power_hook_executable)
+        gvsoc_config.set('power', power_enabled)
+
+        if power_hook_executable:
+            if not args.power_hook_config:
+                raise RuntimeError(
+                    "--power-hook-config is required with "
+                    "--power-hook-executable"
+                )
+            if args.power_hook_interval_ps <= 0:
+                raise RuntimeError(
+                    "--power-hook-interval-ps must be greater than zero"
+                )
+            gvsoc_config.set('power_hook/executable', power_hook_executable)
+            gvsoc_config.set('power_hook/config_file', args.power_hook_config)
+            gvsoc_config.set('power_hook/interval_ps', args.power_hook_interval_ps)
+            gvsoc_config.set('power_hook/request_file', args.power_hook_request_file)
+            gvsoc_config.set('power_hook/response_file', args.power_hook_response_file)
+            gvsoc_config.set('power_hook/trace_file', args.power_hook_trace_file)
 
         for trace in args.traces:
             gvsoc_config.set('traces/include_regex', trace)
@@ -101,12 +120,12 @@ if os.environ.get('USE_GVRUN') is None:
             gvsoc_config.get_bool('events/enabled') or \
             len(gvsoc_config.get('traces/include_regex')) != 0 or \
             len(gvsoc_config.get('events/include_regex')) != 0 or \
-            args.memcheck or args.power
+            args.memcheck or power_enabled
 
         profile_mode = args.profile_mode or \
             gvsoc_config.get_bool('events/enabled') or \
             len(gvsoc_config.get('events/include_regex')) != 0 or \
-            args.gui or args.power
+            args.gui or power_enabled
 
         asserts_mode = args.asserts_mode or gvsoc_config.get_bool('asserts-mode')
 
@@ -209,6 +228,15 @@ if os.environ.get('USE_GVRUN') is None:
                         "debug-mode": False,
                         "profile-mode": False,
                         "asserts-mode": False,
+
+                        "power_hook": {
+                            "executable": "",
+                            "config_file": "",
+                            "interval_ps": 100000000,
+                            "request_file": "power_hook_request.json",
+                            "response_file": "power_hook_response.json",
+                            "trace_file": "power_hook_trace.jsonl",
+                        },
 
                         "launchers": {
                             "default": "gvsoc_launcher",
@@ -808,6 +836,31 @@ if os.environ.get('USE_GVRUN') is None:
                 parser.add_argument("--power", dest="power",
                                 action="store_true", default=False, help="Enable power modeling")
 
+                parser.add_argument("--power-hook-executable", dest="power_hook_executable",
+                    help=(
+                        "Executable implementing the versioned JSON power hook. "
+                        "This also enables power modeling."
+                    ))
+
+                parser.add_argument("--power-hook-config", dest="power_hook_config",
+                    help="Architecture-side configuration passed unchanged to the power hook.")
+
+                parser.add_argument("--power-hook-interval-ps", dest="power_hook_interval_ps",
+                    default=100000000, type=int,
+                    help="Power/temperature exchange interval in picoseconds.")
+
+                parser.add_argument("--power-hook-request-file", dest="power_hook_request_file",
+                    default="power_hook_request.json",
+                    help="Atomic JSON request file written before every hook invocation.")
+
+                parser.add_argument("--power-hook-response-file", dest="power_hook_response_file",
+                    default="power_hook_response.json",
+                    help="JSON temperature response file written by the hook.")
+
+                parser.add_argument("--power-hook-trace-file", dest="power_hook_trace_file",
+                    default="power_hook_trace.jsonl",
+                    help="Append-only JSON-lines history of all power hook requests.")
+
                 parser.add_argument("--wunconnected-device", dest="w_unconnected_device",
                     action="store_true", help="Activate warnings when updating padframe with no connected device")
                 parser.add_argument("--wunconnected-padfun", dest="w_unconnected_padfun",
@@ -997,7 +1050,26 @@ else:
                 (args.gui or args.gui2 or args.gui3) and not cosim_mode)
             gvsoc_config.set('wunconnected-padfun', args.w_unconnected_padfun)
             gvsoc_config.set('memcheck', args.memcheck)
-            gvsoc_config.set('power', args.power)
+            power_hook_executable = getattr(args, 'power_hook_executable', None)
+            power_enabled = args.power or bool(power_hook_executable)
+            gvsoc_config.set('power', power_enabled)
+
+            if power_hook_executable:
+                if not args.power_hook_config:
+                    raise RuntimeError(
+                        "--power-hook-config is required with "
+                        "--power-hook-executable"
+                    )
+                if args.power_hook_interval_ps <= 0:
+                    raise RuntimeError(
+                        "--power-hook-interval-ps must be greater than zero"
+                    )
+                gvsoc_config.set('power_hook/executable', power_hook_executable)
+                gvsoc_config.set('power_hook/config_file', args.power_hook_config)
+                gvsoc_config.set('power_hook/interval_ps', args.power_hook_interval_ps)
+                gvsoc_config.set('power_hook/request_file', args.power_hook_request_file)
+                gvsoc_config.set('power_hook/response_file', args.power_hook_response_file)
+                gvsoc_config.set('power_hook/trace_file', args.power_hook_trace_file)
 
             for trace in args.traces:
                 gvsoc_config.set('traces/include_regex', trace)
@@ -1030,12 +1102,12 @@ else:
                 gvsoc_config.get_bool('events/enabled') or \
                 len(gvsoc_config.get('traces/include_regex')) != 0 or \
                 len(gvsoc_config.get('events/include_regex')) != 0 or \
-                args.memcheck or args.power
+                args.memcheck or power_enabled
 
             profile_mode = args.profile_mode or \
                 gvsoc_config.get_bool('events/enabled') or \
                 len(gvsoc_config.get('events/include_regex')) != 0 or \
-                args.gui or args.power
+                args.gui or power_enabled
 
             asserts_mode = args.asserts_mode or gvsoc_config.get_bool('asserts-mode')
 
@@ -1141,6 +1213,15 @@ else:
                             "debug-mode": False,
                             "profile-mode": False,
                             "asserts-mode": False,
+
+                            "power_hook": {
+                                "executable": "",
+                                "config_file": "",
+                                "interval_ps": 100000000,
+                                "request_file": "power_hook_request.json",
+                                "response_file": "power_hook_response.json",
+                                "trace_file": "power_hook_trace.jsonl",
+                            },
 
                             "launchers": {
                                 "default": "gvsoc_launcher",
@@ -1639,6 +1720,31 @@ else:
 
                     parser.add_argument("--power", dest="power",
                                     action="store_true", default=False, help="Enable power modeling")
+
+                    parser.add_argument("--power-hook-executable", dest="power_hook_executable",
+                        help=(
+                            "Executable implementing the versioned JSON power hook. "
+                            "This also enables power modeling."
+                        ))
+
+                    parser.add_argument("--power-hook-config", dest="power_hook_config",
+                        help="Architecture-side configuration passed unchanged to the power hook.")
+
+                    parser.add_argument("--power-hook-interval-ps", dest="power_hook_interval_ps",
+                        default=100000000, type=int,
+                        help="Power/temperature exchange interval in picoseconds.")
+
+                    parser.add_argument("--power-hook-request-file", dest="power_hook_request_file",
+                        default="power_hook_request.json",
+                        help="Atomic JSON request file written before every hook invocation.")
+
+                    parser.add_argument("--power-hook-response-file", dest="power_hook_response_file",
+                        default="power_hook_response.json",
+                        help="JSON temperature response file written by the hook.")
+
+                    parser.add_argument("--power-hook-trace-file", dest="power_hook_trace_file",
+                        default="power_hook_trace.jsonl",
+                        help="Append-only JSON-lines history of all power hook requests.")
 
                     parser.add_argument("--wunconnected-device", dest="w_unconnected_device",
                         action="store_true", help="Activate warnings when updating padframe with no connected device")
