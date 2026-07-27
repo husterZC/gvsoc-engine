@@ -144,7 +144,17 @@ int systemc_launcher(const char *config_path)
     // drive the SystemC kernel directly.
     systemc_run(&gv::Controller::get(), (gv::ControllerClient *)gvsoc);
     gvsoc->quit(0);
-    return gvsoc->join();
+    int status = gvsoc->join();
+
+    // The standalone launcher closes the controller after join(), but this
+    // SystemC path used to return immediately.  Besides leaking the model
+    // tree, that skipped end-of-run services such as the power hook's final
+    // partial-window exchange.  The synchronous SystemC thread already owns
+    // the controller mutex and the simulation has ended, so close directly;
+    // stop() would try to acquire the same mutex again.
+    gvsoc->close();
+
+    return status;
 }
 
 void systemc_gui_start()
