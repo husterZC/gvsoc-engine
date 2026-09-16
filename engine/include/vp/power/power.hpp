@@ -104,7 +104,8 @@ namespace vp
          * and voltage.
          * This will just add the quantum of energy to the current consumed energy.
          */
-        inline void account_energy_quantum();
+        // Count several identical events without an O(bytes/elements) loop.
+        inline void account_energy_quantum(double count = 1.0);
 
         /**
          * @brief Start accounting background power

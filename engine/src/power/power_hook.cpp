@@ -353,7 +353,15 @@ std::vector<vp::PowerHook::TemperatureUpdate> vp::PowerHook::read_response(
             block = this->components[index->second].block;
         }
 
-        updates.push_back({path, block, temperature_c});
+        double voltage_v = -1.0;
+        js::Config *voltage_config = entry->get("voltage_v");
+        if (voltage_config != nullptr)
+        {
+            voltage_v = voltage_config->get_double();
+            if (!initial || !std::isfinite(voltage_v) || voltage_v <= 0.0)
+                this->fail("voltage_v must be finite, positive, and only supplied at initialization");
+        }
+        updates.push_back({path, block, temperature_c, voltage_v});
     }
 
     return updates;
@@ -378,6 +386,7 @@ void vp::PowerHook::apply_temperatures(std::vector<TemperatureUpdate> &updates)
 
     for (const TemperatureUpdate &update : updates)
     {
+        if (update.voltage_v > 0.0) update.block->power.voltage_set_all(update.voltage_v);
         update.block->power.temperature_set_all(update.temperature_c);
     }
 }

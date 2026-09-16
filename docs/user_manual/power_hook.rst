@@ -68,6 +68,12 @@ temperatures are rejected. A sampled component represents its complete
 subtree. Architecture configurations should therefore avoid selecting both an
 ancestor and its descendant when their powers would later be summed.
 
+An init temperature entry may additionally specify ``"voltage_v": 0.7``.
+This optional field sets a finite, strictly positive voltage recursively on
+that subtree before the initial temperature is applied. It is only accepted
+at initialization; omission preserves the existing voltage. Fractional volts
+are retained. This is an additive protocol-v1 extension, not a DVFS interface.
+
 After each complete interval, an ``update`` request reports average dynamic,
 leakage, and total power in watts, as well as the temperature used by the power
 model during that interval::

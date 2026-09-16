@@ -76,6 +76,7 @@ namespace vp
             std::string path;
             vp::Block *block = nullptr;
             double temperature_c = 0.0;
+            double voltage_v = -1.0;
         };
 
         static void event_handler(vp::Block *__this, vp::TimeEvent *event);

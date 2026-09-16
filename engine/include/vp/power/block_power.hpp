@@ -138,7 +138,7 @@ namespace vp
          */
         void power_supply_set_all(vp::PowerSupplyState state);
 
-        void voltage_set_all(int voltage);
+        void voltage_set_all(double voltage);
 
         /**
          * @brief Set temperature
