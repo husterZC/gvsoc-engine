@@ -35,12 +35,18 @@ void vp::PowerSource::set_frequency(double freq)
     bool is_on = this->is_on;
     if (is_on)
     {
-        this->turn_off();
+        // Runtime power updates can be issued by an optimized engine while
+        // power-instrumented models are loaded. Do not use the inline
+        // turn_off/turn_on helpers here: those are intentionally compiled out
+        // of non-instrumented model code through VP_TRACE_ACTIVE.
+        this->is_on = false;
+        this->check();
     }
     this->setup(this->current_temp, this->current_volt, freq);
     if (is_on)
     {
-        this->turn_on();
+        this->is_on = true;
+        this->check();
     }
 }
 
@@ -49,12 +55,14 @@ void vp::PowerSource::set_voltage(double voltage)
     bool is_on = this->is_on;
     if (is_on)
     {
-        this->turn_off();
+        this->is_on = false;
+        this->check();
     }
     this->setup(this->current_temp, voltage, this->current_freq);
     if (is_on)
     {
-        this->turn_on();
+        this->is_on = true;
+        this->check();
     }
 }
 
@@ -63,12 +71,14 @@ void vp::PowerSource::set_temperature(double temp)
     bool is_on = this->is_on;
     if (is_on)
     {
-        this->turn_off();
+        this->is_on = false;
+        this->check();
     }
     this->setup(temp, this->current_volt, this->current_freq);
     if (is_on)
     {
-        this->turn_on();
+        this->is_on = true;
+        this->check();
     }
 }
 
